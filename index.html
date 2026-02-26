@@ -1,0 +1,1240 @@
+<x-artifact type="html" name="nacf-ars-assumptions-calculator-v2" title="NACF ARS Labor Planning - Updated FPP">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NACF ARS Labor Planning - Complete Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-height: calc(100vh - 100px);
+            overflow-y: auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            color: #1a202c;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1rem;
+        }
+
+        .interactive-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .mode-toggle {
+            display: flex;
+            background: #e2e8f0;
+            border-radius: 8px;
+            padding: 4px;
+            margin-left: auto;
+        }
+
+        .mode-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: #64748b;
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+        }
+
+        /* Assumptions Panel */
+        .assumptions-panel {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border: 3px solid #6366f1;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .assumptions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 16px;
+        }
+
+        .assumptions-header h3 {
+            color: #3730a3;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .collapse-icon {
+            font-size: 1.5rem;
+            color: #6366f1;
+            transition: transform 0.3s ease;
+        }
+
+        .collapse-icon.collapsed {
+            transform: rotate(-90deg);
+        }
+
+        .assumptions-content {
+            display: grid;
+            gap: 16px;
+        }
+
+        .assumptions-content.hidden {
+            display: none;
+        }
+
+        .assumption-card {
+            background: white;
+            border: 2px solid #818cf8;
+            border-radius: 10px;
+            padding: 16px;
+        }
+
+        .assumption-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #3730a3;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .assumption-description {
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+
+        .assumption-inputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .assumption-input-group {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .assumption-input-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        .assumption-input-group input,
+        .assumption-input-group select {
+            width: 100%;
+            padding: 6px;
+            border: 2px solid #c7d2fe;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .assumption-input-group input:focus,
+        .assumption-input-group select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .info-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* Input Panel */
+        .input-panel {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .input-panel h3 {
+            color: #92400e;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .input-group {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #f59e0b;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 6px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #fbbf24;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+        }
+
+        /* Results Panel */
+        .results-panel {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .results-panel h3 {
+            color: #1e40af;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .result-item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            color: #1e40af;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .result-unit {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .gap-indicator {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 18px;
+            margin-top: 16px;
+        }
+
+        .gap-positive {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            border: 2px solid #f59e0b;
+        }
+
+        .gap-negative {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .gap-balanced {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        /* Cost Summary Panel */
+        .cost-summary-panel {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border: 2px solid #a855f7;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .cost-summary-panel h3 {
+            color: #6b21a8;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+        }
+
+        .cost-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+
+        .cost-item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid #d8b4fe;
+        }
+
+        .cost-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .cost-label {
+            font-size: 13px;
+            font-weight: 700;
+            color: #6b21a8;
+        }
+
+        .cost-badge {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .cost-badge.increase {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .cost-badge.decrease {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .cost-badge.neutral {
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .cost-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #6b21a8;
+            margin-bottom: 4px;
+        }
+
+        .cost-breakdown {
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.4;
+        }
+
+        /* Recommendations Panel */
+        .recommendations-panel {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .recommendations-panel h3 {
+            color: #92400e;
+            margin-bottom: 16px;
+            font-size: 1.25rem;
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .recommendation-item {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            border: 2px solid #f59e0b;
+        }
+
+        .recommendation-item.increase {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+        }
+
+        .recommendation-item.decrease {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, #fef2f2, #fee2e2);
+        }
+
+        .recommendation-item.balanced {
+            border-color: #3b82f6;
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+        }
+
+        .recommendation-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .recommendation-value {
+            font-size: 36px;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+
+        .recommendation-cost {
+            font-size: 18px;
+            font-weight: 700;
+            color: #6b21a8;
+            margin: 8px 0;
+        }
+
+        .recommendation-description {
+            font-size: 12px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .input-grid, .results-grid, .recommendation-grid, .cost-grid, .assumption-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-toggle {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .mode-btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 NACF ARS Labor Planning Calculator</h1>
+            <p>Amazon Robotics Sortable - Complete Workforce Planning Tool</p>
+            <span class="interactive-badge">💰 FULL CALCULATOR - Assumptions + Cost Analysis</span>
+        </div>
+
+        <div class="controls">
+            <button class="btn btn-success" onclick="calculate()">
+                <span>⚡</span> Calculate
+            </button>
+            <button class="btn btn-secondary" onclick="resetValues()">
+                <span>🔄</span> Reset All
+            </button>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="weekBtn" onclick="setMode('week')">
+                    📅 Week (40 hrs)
+                </button>
+                <button class="mode-btn" id="shiftBtn" onclick="setMode('shift')">
+                    ⏰ Shift (12 hrs)
+                </button>
+            </div>
+        </div>
+
+        <!-- ASSUMPTIONS PANEL -->
+        <div class="assumptions-panel">
+            <div class="assumptions-header" onclick="toggleAssumptions()">
+                <h3>⚙️ Planning Assumptions <span class="info-badge">CONFIGURE FIRST</span></h3>
+                <span class="collapse-icon" id="collapseIcon">▼</span>
+            </div>
+            <div class="assumptions-content" id="assumptionsContent">
+                
+                <!-- ATTRITION -->
+                <div class="assumption-card">
+                    <div class="assumption-title">
+                        📉 ATTRITION
+                        <span class="info-badge">ML + HR Validated</span>
+                    </div>
+                    <div class="assumption-description">
+                        <strong>What:</strong> % of associates who resign/terminate weekly<br>
+                        <strong>Impact:</strong> Reduces effective headcount available for scheduling<br>
+                        <strong>Your Role:</strong> Validate with HR, identify mitigation strategies
+                    </div>
+                    <div class="assumption-inputs">
+                        <div class="assumption-input-group">
+                            <label>Blue Badge Attrition (%)</label>
+                            <input type="number" id="attrition-blue" value="3" step="0.5" min="0" max="100" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Seasonal Attrition (%)</label>
+                            <input type="number" id="attrition-seasonal" value="8" step="0.5" min="0" max="100" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Workforce Mix</label>
+                            <select id="attrition-mix" onchange="calculate()">
+                                <option value="blue">100% Blue Badge</option>
+                                <option value="mixed" selected>70% Blue / 30% Seasonal</option>
+                                <option value="seasonal">50% Blue / 50% Seasonal</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ATTENDANCE -->
+                <div class="assumption-card">
+                    <div class="assumption-title">
+                        📅 ATTENDANCE
+                        <span class="info-badge">Day/Shift Patterns</span>
+                    </div>
+                    <div class="assumption-description">
+                        <strong>What:</strong> % of associates attending scheduled shifts<br>
+                        <strong>Impact:</strong> Determines actual available workforce for production<br>
+                        <strong>Your Role:</strong> Validate patterns, account for holidays/events
+                    </div>
+                    <div class="assumption-inputs">
+                        <div class="assumption-input-group">
+                            <label>Weekday Attendance (%)</label>
+                            <input type="number" id="attendance-weekday" value="95" step="1" min="0" max="100" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Weekend Attendance (%)</label>
+                            <input type="number" id="attendance-weekend" value="92" step="1" min="0" max="100" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Shift Pattern</label>
+                            <select id="attendance-pattern" onchange="calculate()">
+                                <option value="weekday" selected>Weekday Heavy</option>
+                                <option value="balanced">Balanced Week</option>
+                                <option value="weekend">Weekend Heavy</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RATES (PRODUCTIVITY) -->
+                <div class="assumption-card">
+                    <div class="assumption-title">
+                        ⚡ RATES (PRODUCTIVITY)
+                        <span class="info-badge">Units per Hour</span>
+                    </div>
+                    <div class="assumption-description">
+                        <strong>What:</strong> Units per hour by process path<br>
+                        <strong>Impact:</strong> Determines volume processing capability<br>
+                        <strong>Your Role:</strong> Validate with Ops, drive improvement initiatives
+                    </div>
+                    <div class="assumption-inputs">
+                        <div class="assumption-input-group">
+                            <label>Undiluted Rate (UPH)</label>
+                            <input type="number" id="rate-undiluted" value="55" step="1" min="0" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Diluted Rate (UPH)</label>
+                            <input type="number" id="rate-diluted" value="45" step="1" min="0" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Rate Type to Use</label>
+                            <select id="rate-type" onchange="calculate()">
+                                <option value="undiluted">Undiluted (Veterans)</option>
+                                <option value="diluted" selected>Diluted (With New Hires)</option>
+                                <option value="average">Average Mix</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FLOW PATH PERCENTAGES -->
+                <div class="assumption-card">
+                    <div class="assumption-title">
+                        🔀 FLOW PATH PERCENTAGES (FPP)
+                        <span class="info-badge">Volume Distribution</span>
+                    </div>
+                    <div class="assumption-description">
+                        <strong>What:</strong> Distribution of volume across Singles and Multis process paths<br>
+                        <strong>Impact:</strong> Staffing allocation by department<br>
+                        <strong>Your Role:</strong> Validate with Ops based on expected inventory mix
+                    </div>
+                    <div class="assumption-inputs">
+                        <div class="assumption-input-group">
+                            <label>Singles Path (%)</label>
+                            <input type="number" id="fpp-singles" value="70" step="5" min="0" max="100" oninput="updateMultis()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Multis Path (%)</label>
+                            <input type="number" id="fpp-multi" value="30" step="5" min="0" max="100" oninput="updateSingles()">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- UNITS PER BUNDLE -->
+                <div class="assumption-card">
+                    <div class="assumption-title">
+                        📦 UNITS PER BUNDLE (UPB)
+                        <span class="info-badge">Throughput Factor</span>
+                    </div>
+                    <div class="assumption-description">
+                        <strong>What:</strong> Average units processed together<br>
+                        <strong>Impact:</strong> Affects throughput calculations<br>
+                        <strong>Your Role:</strong> Validate reasonableness with Ops
+                    </div>
+                    <div class="assumption-inputs">
+                        <div class="assumption-input-group">
+                            <label>Peak Season UPB</label>
+                            <input type="number" id="upb-peak" value="1.8" step="0.1" min="1" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Non-Peak UPB</label>
+                            <input type="number" id="upb-nonpeak" value="1.3" step="0.1" min="1" oninput="calculate()">
+                        </div>
+                        <div class="assumption-input-group">
+                            <label>Current Season</label>
+                            <select id="upb-season" onchange="calculate()">
+                                <option value="nonpeak" selected>Non-Peak</option>
+                                <option value="peak">Peak Season</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- INPUT PARAMETERS PANEL -->
+        <div class="input-panel">
+            <h3>📝 Input Parameters <span id="modeIndicator" style="font-size: 0.9rem; color: #f59e0b;">(Weekly Mode)</span></h3>
+            <div class="input-grid">
+                <div class="input-group">
+                    <label>Demand (Units/<span id="demandPeriod">Week</span>)</label>
+                    <input type="number" id="input-demand" value="10000" step="100" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label>Roster (Headcount)</label>
+                    <input type="number" id="input-roster" value="100" step="1" oninput="calculate()">
+                </div>
+                <div class="input-group">
+                    <label>Base Hourly Pay ($/hr)</label>
+                    <input type="number" id="input-base-pay" value="18" step="0.50" oninput="calculate()">
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTS PANEL -->
+        <div class="results-panel">
+            <h3>📊 Calculated Outputs</h3>
+            <div class="results-grid">
+                <div class="result-item">
+                    <div class="result-label">Effective Attrition Rate</div>
+                    <div class="result-value" id="calc-attrition-rate">0%</div>
+                    <div class="result-unit">blended rate</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Effective Attendance Rate</div>
+                    <div class="result-value" id="calc-attendance-rate">0%</div>
+                    <div class="result-unit">blended rate</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Effective Rate (UPH)</div>
+                    <div class="result-value" id="calc-effective-rate">0</div>
+                    <div class="result-unit">with UPB factor</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Post-Attrition Headcount</div>
+                    <div class="result-value" id="calc-headcount">0</div>
+                    <div class="result-unit">people</div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Show Hours (<span id="showHoursPeriod">Week</span>)</div>
+                    <div class="result-value" id="calc-show-hours">0</div>
+                    <div class="result-unit">hours/<span id="showHoursPeriod2">week</span></div>
+                </div>
+                <div class="result-item">
+                    <div class="result-label">Processing Capacity</div>
+                    <div class="result-value" id="calc-capacity">0</div>
+                    <div class="result-unit">units/<span id="capacityPeriod">week</span></div>
+                </div>
+            </div>
+            <div id="gap-indicator" class="gap-indicator gap-balanced">
+                ⚖️ Calculating...
+            </div>
+        </div>
+
+        <!-- COST SUMMARY PANEL -->
+        <div class="cost-summary-panel">
+            <h3>💰 Cost Analysis by Strategy</h3>
+            <div class="cost-grid" id="costGrid">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+
+        <!-- RECOMMENDATIONS PANEL -->
+        <div class="recommendations-panel">
+            <h3>💡 Action Recommendations with Cost Impact</h3>
+            <div class="recommendation-grid" id="recommendationGrid">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const state = {
+            mode: 'week',
+            assumptions: {
+                attritionBlue: 3,
+                attritionSeasonal: 8,
+                attritionMix: 'mixed',
+                attendanceWeekday: 95,
+                attendanceWeekend: 92,
+                attendancePattern: 'weekday',
+                rateUndiluted: 55,
+                rateDiluted: 45,
+                rateType: 'diluted',
+                fppSingles: 70,
+                fppMulti: 30,
+                upbPeak: 1.8,
+                upbNonpeak: 1.3,
+                upbSeason: 'nonpeak'
+            },
+            inputs: {
+                demand: 10000,
+                roster: 100,
+                basePay: 18
+            },
+            calculated: {
+                effectiveAttrition: 0,
+                effectiveAttendance: 0,
+                effectiveRate: 0,
+                upbFactor: 0
+            },
+            outputs: {
+                headcount: 0,
+                showHours: 0,
+                capacity: 0,
+                gap: 0,
+                newHires: 0,
+                vetHours: 0,
+                vtoHours: 0,
+                laborShareIn: 0,
+                laborShareOut: 0
+            },
+            costs: {
+                newHires: 0,
+                vet: 0,
+                vto: 0,
+                laborShare: 0,
+                fcReady: 0
+            }
+        };
+
+        const ONBOARDING_COST = 900;
+        const VET_MULTIPLIER = 1.5;
+        const VTO_SAVINGS_MULTIPLIER = 1.0;
+        const LABOR_SHARE_MULTIPLIER = 1.0;
+        const FC_READY_MULTIPLIER = 1.0;
+
+        window.addEventListener('load', function() {
+            calculate();
+        });
+
+        function toggleAssumptions() {
+            const content = document.getElementById('assumptionsContent');
+            const icon = document.getElementById('collapseIcon');
+            content.classList.toggle('hidden');
+            icon.classList.toggle('collapsed');
+        }
+
+        function updateMultis() {
+            const singles = parseFloat(document.getElementById('fpp-singles').value) || 0;
+            const multis = 100 - singles;
+            document.getElementById('fpp-multi').value = multis;
+            calculate();
+        }
+
+        function updateSingles() {
+            const multis = parseFloat(document.getElementById('fpp-multi').value) || 0;
+            const singles = 100 - multis;
+            document.getElementById('fpp-singles').value = singles;
+            calculate();
+        }
+
+        function setMode(mode) {
+            state.mode = mode;
+            document.getElementById('weekBtn').classList.toggle('active', mode === 'week');
+            document.getElementById('shiftBtn').classList.toggle('active', mode === 'shift');
+            
+            const period = mode === 'week' ? 'Week' : 'Shift';
+            const periodLower = mode === 'week' ? 'week' : 'shift';
+            
+            document.getElementById('modeIndicator').textContent = mode === 'week' ? '(Weekly Mode)' : '(Shift Mode - 12 hrs)';
+            document.getElementById('demandPeriod').textContent = period;
+            document.getElementById('showHoursPeriod').textContent = period;
+            document.getElementById('showHoursPeriod2').textContent = periodLower;
+            document.getElementById('capacityPeriod').textContent = periodLower;
+            
+            calculate();
+        }
+
+        function getHoursPerPeriod() {
+            return state.mode === 'week' ? 40 : 12;
+        }
+
+        function calculate() {
+            // Get assumption values
+            state.assumptions.attritionBlue = parseFloat(document.getElementById('attrition-blue').value) || 0;
+            state.assumptions.attritionSeasonal = parseFloat(document.getElementById('attrition-seasonal').value) || 0;
+            state.assumptions.attritionMix = document.getElementById('attrition-mix').value;
+            state.assumptions.attendanceWeekday = parseFloat(document.getElementById('attendance-weekday').value) || 0;
+            state.assumptions.attendanceWeekend = parseFloat(document.getElementById('attendance-weekend').value) || 0;
+            state.assumptions.attendancePattern = document.getElementById('attendance-pattern').value;
+            state.assumptions.rateUndiluted = parseFloat(document.getElementById('rate-undiluted').value) || 0;
+            state.assumptions.rateDiluted = parseFloat(document.getElementById('rate-diluted').value) || 0;
+            state.assumptions.rateType = document.getElementById('rate-type').value;
+            state.assumptions.fppSingles = parseFloat(document.getElementById('fpp-singles').value) || 0;
+            state.assumptions.fppMulti = parseFloat(document.getElementById('fpp-multi').value) || 0;
+            state.assumptions.upbPeak = parseFloat(document.getElementById('upb-peak').value) || 0;
+            state.assumptions.upbNonpeak = parseFloat(document.getElementById('upb-nonpeak').value) || 0;
+            state.assumptions.upbSeason = document.getElementById('upb-season').value;
+
+            // Get input values
+            state.inputs.demand = parseFloat(document.getElementById('input-demand').value) || 0;
+            state.inputs.roster = parseFloat(document.getElementById('input-roster').value) || 0;
+            state.inputs.basePay = parseFloat(document.getElementById('input-base-pay').value) || 0;
+
+            // Calculate effective attrition based on mix
+            if (state.assumptions.attritionMix === 'blue') {
+                state.calculated.effectiveAttrition = state.assumptions.attritionBlue / 100;
+            } else if (state.assumptions.attritionMix === 'mixed') {
+                state.calculated.effectiveAttrition = (0.7 * state.assumptions.attritionBlue + 0.3 * state.assumptions.attritionSeasonal) / 100;
+            } else {
+                state.calculated.effectiveAttrition = (0.5 * state.assumptions.attritionBlue + 0.5 * state.assumptions.attritionSeasonal) / 100;
+            }
+
+            // Calculate effective attendance based on pattern
+            if (state.assumptions.attendancePattern === 'weekday') {
+                state.calculated.effectiveAttendance = (0.7 * state.assumptions.attendanceWeekday + 0.3 * state.assumptions.attendanceWeekend) / 100;
+            } else if (state.assumptions.attendancePattern === 'balanced') {
+                state.calculated.effectiveAttendance = (0.5 * state.assumptions.attendanceWeekday + 0.5 * state.assumptions.attendanceWeekend) / 100;
+            } else {
+                state.calculated.effectiveAttendance = (0.3 * state.assumptions.attendanceWeekday + 0.7 * state.assumptions.attendanceWeekend) / 100;
+            }
+
+            // Calculate effective rate
+            let baseRate;
+            if (state.assumptions.rateType === 'undiluted') {
+                baseRate = state.assumptions.rateUndiluted;
+            } else if (state.assumptions.rateType === 'diluted') {
+                baseRate = state.assumptions.rateDiluted;
+            } else {
+                baseRate = (state.assumptions.rateUndiluted + state.assumptions.rateDiluted) / 2;
+            }
+
+            // Apply UPB factor
+            state.calculated.upbFactor = state.assumptions.upbSeason === 'peak' ? state.assumptions.upbPeak : state.assumptions.upbNonpeak;
+            state.calculated.effectiveRate = baseRate * state.calculated.upbFactor;
+
+            const hoursPerPeriod = getHoursPerPeriod();
+
+            // Calculate core metrics
+            state.outputs.headcount = state.inputs.roster * (1 - state.calculated.effectiveAttrition);
+            state.outputs.showHours = state.outputs.headcount * hoursPerPeriod * state.calculated.effectiveAttendance;
+            state.outputs.capacity = state.calculated.effectiveRate * state.outputs.showHours;
+            state.outputs.gap = state.outputs.capacity - state.inputs.demand;
+
+            // Calculate action recommendations
+            const absGap = Math.abs(state.outputs.gap);
+            const avgHoursPerPerson = hoursPerPeriod * state.calculated.effectiveAttendance;
+            
+            if (state.outputs.gap < 0) {
+                state.outputs.newHires = Math.ceil(absGap / (state.calculated.effectiveRate * avgHoursPerPerson));
+                state.outputs.vetHours = Math.ceil(absGap / state.calculated.effectiveRate);
+                state.outputs.laborShareIn = Math.ceil(absGap / (state.calculated.effectiveRate * avgHoursPerPerson));
+                state.outputs.vtoHours = 0;
+                state.outputs.laborShareOut = 0;
+
+                state.costs.newHires = (state.outputs.newHires * ONBOARDING_COST) + 
+                                       (state.outputs.newHires * avgHoursPerPerson * state.inputs.basePay);
+                state.costs.vet = state.outputs.vetHours * state.inputs.basePay * VET_MULTIPLIER;
+                state.costs.laborShare = state.outputs.laborShareIn * avgHoursPerPerson * state.inputs.basePay * LABOR_SHARE_MULTIPLIER;
+                state.costs.fcReady = state.outputs.vetHours * state.inputs.basePay * FC_READY_MULTIPLIER;
+                state.costs.vto = 0;
+            } else if (state.outputs.gap > 0) {
+                state.outputs.vtoHours = Math.ceil(absGap / state.calculated.effectiveRate);
+                state.outputs.laborShareOut = Math.ceil(absGap / (state.calculated.effectiveRate * avgHoursPerPerson));
+                state.outputs.newHires = 0;
+                state.outputs.vetHours = 0;
+                state.outputs.laborShareIn = 0;
+
+                state.costs.vto = -(state.outputs.vtoHours * state.inputs.basePay * VTO_SAVINGS_MULTIPLIER);
+                state.costs.laborShare = 0;
+                state.costs.newHires = 0;
+                state.costs.vet = 0;
+                state.costs.fcReady = 0;
+            } else {
+                state.outputs.newHires = 0;
+                state.outputs.vetHours = 0;
+                state.outputs.vtoHours = 0;
+                state.outputs.laborShareIn = 0;
+                state.outputs.laborShareOut = 0;
+                state.costs.newHires = 0;
+                state.costs.vet = 0;
+                state.costs.vto = 0;
+                state.costs.laborShare = 0;
+                state.costs.fcReady = 0;
+            }
+
+            updateDisplays();
+        }
+
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        function updateDisplays() {
+            const periodLabel = state.mode === 'week' ? 'week' : 'shift';
+            
+            // Update calculated assumption displays
+            document.getElementById('calc-attrition-rate').textContent = (state.calculated.effectiveAttrition * 100).toFixed(1) + '%';
+            document.getElementById('calc-attendance-rate').textContent = (state.calculated.effectiveAttendance * 100).toFixed(1) + '%';
+            document.getElementById('calc-effective-rate').textContent = state.calculated.effectiveRate.toFixed(1);
+            
+            // Update results
+            document.getElementById('calc-headcount').textContent = state.outputs.headcount.toFixed(1);
+            document.getElementById('calc-show-hours').textContent = state.outputs.showHours.toFixed(0);
+            document.getElementById('calc-capacity').textContent = state.outputs.capacity.toLocaleString();
+
+            // Update gap indicator
+            const gapIndicator = document.getElementById('gap-indicator');
+            const gapPercent = (state.outputs.gap / state.inputs.demand) * 100;
+
+            if (Math.abs(gapPercent) < 5) {
+                gapIndicator.className = 'gap-indicator gap-balanced';
+                gapIndicator.innerHTML = `⚖️ Capacity Balanced with Demand<br><small>Gap: ${state.outputs.gap.toFixed(0)} units (${gapPercent.toFixed(1)}%)</small>`;
+            } else if (gapPercent > 0) {
+                gapIndicator.className = 'gap-indicator gap-positive';
+                gapIndicator.innerHTML = `📈 Excess Capacity<br><small>Surplus: ${state.outputs.gap.toFixed(0)} units (${gapPercent.toFixed(1)}%)</small>`;
+            } else {
+                gapIndicator.className = 'gap-indicator gap-negative';
+                gapIndicator.innerHTML = `📉 Capacity Shortage<br><small>Deficit: ${Math.abs(state.outputs.gap).toFixed(0)} units (${Math.abs(gapPercent).toFixed(1)}%)</small>`;
+            }
+
+            updateCostSummary();
+            updateRecommendations();
+        }
+
+        function updateCostSummary() {
+            const grid = document.getElementById('costGrid');
+            const gapPercent = (state.outputs.gap / state.inputs.demand) * 100;
+            const periodLabel = state.mode === 'week' ? 'week' : 'shift';
+
+            if (Math.abs(gapPercent) < 5) {
+                grid.innerHTML = `
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">Current Status</span>
+                            <span class="cost-badge neutral">BALANCED</span>
+                        </div>
+                        <div class="cost-value">$0</div>
+                        <div class="cost-breakdown">
+                            No additional labor costs needed. Capacity is balanced with demand using current assumptions.
+                        </div>
+                    </div>
+                `;
+            } else if (state.outputs.gap < 0) {
+                grid.innerHTML = `
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">New Hires</span>
+                            <span class="cost-badge increase">+COST</span>
+                        </div>
+                        <div class="cost-value">${formatCurrency(state.costs.newHires)}</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.newHires} people × ($900 onboarding + salary/${periodLabel})
+                        </div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">VET (1.5x Pay)</span>
+                            <span class="cost-badge increase">+COST</span>
+                        </div>
+                        <div class="cost-value">${formatCurrency(state.costs.vet)}</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.vetHours} hours × ${formatCurrency(state.inputs.basePay * VET_MULTIPLIER)}/hr
+                        </div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">Labor Share In</span>
+                            <span class="cost-badge neutral">NEUTRAL</span>
+                        </div>
+                        <div class="cost-value">${formatCurrency(state.costs.laborShare)}</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.laborShareIn} people × ${formatCurrency(state.inputs.basePay)}/hr (no premium)
+                        </div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">FC Ready/Flex</span>
+                            <span class="cost-badge increase">+COST</span>
+                        </div>
+                        <div class="cost-value">${formatCurrency(state.costs.fcReady)}</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.vetHours} hours × ${formatCurrency(state.inputs.basePay)}/hr base pay
+                        </div>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = `
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">VTO Savings</span>
+                            <span class="cost-badge decrease">-SAVINGS</span>
+                        </div>
+                        <div class="cost-value">${formatCurrency(Math.abs(state.costs.vto))}</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.vtoHours} hours × ${formatCurrency(state.inputs.basePay)} saved
+                        </div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">Labor Share Out</span>
+                            <span class="cost-badge neutral">NEUTRAL</span>
+                        </div>
+                        <div class="cost-value">$0</div>
+                        <div class="cost-breakdown">
+                            ${state.outputs.laborShareOut} people shared (cost neutral)
+                        </div>
+                    </div>
+                    <div class="cost-item">
+                        <div class="cost-item-header">
+                            <span class="cost-label">Hiring Freeze</span>
+                            <span class="cost-badge decrease">-SAVINGS</span>
+                        </div>
+                        <div class="cost-value">$900+</div>
+                        <div class="cost-breakdown">
+                            Avoid onboarding costs and reduce attrition impact
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateRecommendations() {
+            const grid = document.getElementById('recommendationGrid');
+            const gapPercent = (state.outputs.gap / state.inputs.demand) * 100;
+            const periodLabel = state.mode === 'week' ? 'week' : 'shift';
+
+            if (Math.abs(gapPercent) < 5) {
+                grid.innerHTML = `
+                    <div class="recommendation-item balanced">
+                        <div class="recommendation-title">✅ Status</div>
+                        <div class="recommendation-value">Balanced</div>
+                        <div class="recommendation-cost">$0 Additional Cost</div>
+                        <div class="recommendation-description">
+                            Capacity matches demand within ±5% using configured assumptions (${state.assumptions.fppSingles}% Singles / ${state.assumptions.fppMulti}% Multis). Continue monitoring.
+                        </div>
+                    </div>
+                `;
+            } else if (state.outputs.gap < 0) {
+                grid.innerHTML = `
+                    <div class="recommendation-item increase">
+                        <div class="recommendation-title">👥 New Hires</div>
+                        <div class="recommendation-value">${state.outputs.newHires}</div>
+                        <div class="recommendation-cost">${formatCurrency(state.costs.newHires)}/${periodLabel}</div>
+                        <div class="recommendation-description">
+                            Based on ${state.calculated.effectiveRate.toFixed(1)} UPH effective rate (${state.assumptions.rateType} with ${state.calculated.upbFactor}x UPB). Flow: ${state.assumptions.fppSingles}% Singles / ${state.assumptions.fppMulti}% Multis.
+                        </div>
+                    </div>
+                    <div class="recommendation-item increase">
+                        <div class="recommendation-title">⏰ VET - 1.5x Pay</div>
+                        <div class="recommendation-value">${state.outputs.vetHours} hrs</div>
+                        <div class="recommendation-cost">${formatCurrency(state.costs.vet)}/${periodLabel}</div>
+                        <div class="recommendation-description">
+                            Quick capacity boost at ${formatCurrency(state.inputs.basePay * VET_MULTIPLIER)}/hr
+                        </div>
+                    </div>
+                    <div class="recommendation-item increase">
+                        <div class="recommendation-title">🔄 Labor Share In</div>
+                        <div class="recommendation-value">${state.outputs.laborShareIn}</div>
+                        <div class="recommendation-cost">${formatCurrency(state.costs.laborShare)}/${periodLabel}</div>
+                        <div class="recommendation-description">
+                            Standard pay (${formatCurrency(state.inputs.basePay)}/hr), no premium
+                        </div>
+                    </div>
+                `;
+            } else {
+                grid.innerHTML = `
+                    <div class="recommendation-item decrease">
+                        <div class="recommendation-title">🏖️ VTO</div>
+                        <div class="recommendation-value">${state.outputs.vtoHours} hrs</div>
+                        <div class="recommendation-cost">${formatCurrency(Math.abs(state.costs.vto))} Saved</div>
+                        <div class="recommendation-description">
+                            Saves ${formatCurrency(state.inputs.basePay)}/hr in labor costs
+                        </div>
+                    </div>
+                    <div class="recommendation-item decrease">
+                        <div class="recommendation-title">🔄 Labor Share Out</div>
+                        <div class="recommendation-value">${state.outputs.laborShareOut}</div>
+                        <div class="recommendation-cost">$0 Impact</div>
+                        <div class="recommendation-description">
+                            Share associates with sites experiencing shortages
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function resetValues() {
+            // Reset assumptions
+            document.getElementById('attrition-blue').value = 3;
+            document.getElementById('attrition-seasonal').value = 8;
+            document.getElementById('attrition-mix').value = 'mixed';
+            document.getElementById('attendance-weekday').value = 95;
+            document.getElementById('attendance-weekend').value = 92;
+            document.getElementById('attendance-pattern').value = 'weekday';
+            document.getElementById('rate-undiluted').value = 55;
+            document.getElementById('rate-diluted').value = 45;
+            document.getElementById('rate-type').value = 'diluted';
+            document.getElementById('fpp-singles').value = 70;
+            document.getElementById('fpp-multi').value = 30;
+            document.getElementById('upb-peak').value = 1.8;
+            document.getElementById('upb-nonpeak').value = 1.3;
+            document.getElementById('upb-season').value = 'nonpeak';
+            
+            // Reset inputs
+            document.getElementById('input-demand').value = 10000;
+            document.getElementById('input-roster').value = 100;
+            document.getElementById('input-base-pay').value = 18;
+            
+            calculate();
+        }
+    </script>
+</body>
+</html>
+</x-artifact>
